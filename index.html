@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Châteaux de France, le recensement de Jean-Claude Truffet</title>
+<meta name="description" content="Près de 12 000 châteaux, forteresses, maisons fortes, manoirs et vestiges de France, recensés et décrits par Jean-Claude Truffet : histoire, architecture, habitants et photographies.">
+<meta name="author" content="Jean-Claude Truffet">
+<meta property="og:title" content="Châteaux de France, le recensement de Jean-Claude Truffet">
+<meta property="og:description" content="Près de 12 000 châteaux de France recensés et décrits par Jean-Claude Truffet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237b2d26' d='M6 58V22h8v6h6v-6h8v6h8v-6h8v6h6v-6h8v36H38V44a6 6 0 0 0-12 0v14z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="a/style.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="bandeau">
+  <div class="bandeau-in">
+    <a class="marque" href="#/">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 58V22h8v6h6v-6h8v6h8v-6h8v6h6v-6h8v36H38V44a6 6 0 0 0-12 0v14z"/></svg>
+      <span><b>Châteaux de France</b><i>le recensement de Jean-Claude Truffet</i></span>
+    </a>
+    <nav class="menu" aria-label="Navigation principale">
+      <a href="#/" data-nav="liste">Catalogue</a>
+      <a href="#/carte" data-nav="carte">Carte</a>
+      <a href="#/auteur" data-nav="auteur">L'auteur</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <!-- CATALOGUE -->
+  <section id="vue-liste" class="vue">
+    <div class="intro">
+      <p class="surtitre">Patrimoine castral de France</p>
+      <h1>Un inventaire d'une vie</h1>
+      <p class="chapo">Châteaux, forteresses, maisons fortes, manoirs et vestiges : <b id="n-total">près de 12 000</b> édifices
+        recensés, photographiés et racontés par <a href="#/auteur">Jean-Claude Truffet</a>.</p>
+      <div class="recherche-principale">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 1-4.9 12l-3.4 3.4-1.4-1.4 3.4-3.4A7 7 0 0 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+        <input id="q" type="search" placeholder="Un château, une commune, un personnage…" aria-label="Rechercher" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="catalogue">
+      <aside id="filtres" class="filtres" aria-label="Filtres">
+        <div class="filtres-tete"><h2>Affiner</h2><button id="fermer-filtres" class="btn-texte" aria-label="Fermer les filtres">✕</button></div>
+        <label class="ch"><span>Région</span><select id="f-region"><option value="">Toutes les régions</option></select></label>
+        <label class="ch"><span>Département</span><select id="f-dep"><option value="">Tous les départements</option></select></label>
+        <label class="ch"><span>Commune</span><input id="f-commune" list="l-communes" placeholder="Toutes les communes" autocomplete="off"><datalist id="l-communes"></datalist></label>
+        <fieldset class="ch"><legend>Type d'édifice</legend><div id="f-familles" class="puces"></div></fieldset>
+        <fieldset class="ch"><legend>Époque de construction</legend>
+          <div class="bascule" role="radiogroup" aria-label="Mode de l'époque">
+            <label><input type="radio" name="mode-s" value="o" checked> siècle d'origine</label>
+            <label><input type="radio" name="mode-s" value="t"> toute période</label>
+          </div>
+          <div id="f-siecles"></div>
+        </fieldset>
+        <fieldset class="ch"><legend>Options</legend>
+          <label class="case"><input type="checkbox" id="f-gps"> Seulement les châteaux situés sur la carte</label>
+          <label class="case"><input type="checkbox" id="f-texte"> Chercher aussi dans l'histoire et l'architecture <small id="etat-texte"></small></label>
+        </fieldset>
+        <button id="raz" class="btn-sec">Effacer les filtres</button>
+      </aside>
+
+      <div class="resultats">
+        <div class="barre">
+          <button id="ouvrir-filtres" class="btn-sec seul-mobile">Filtres <span id="nb-filtres"></span></button>
+          <p id="compte" aria-live="polite">Chargement…</p>
+          <label class="tri"><span>Trier par</span>
+            <select id="tri">
+              <option value="nom">Nom (A → Z)</option>
+              <option value="-nom">Nom (Z → A)</option>
+              <option value="commune">Commune</option>
+              <option value="dep">Département</option>
+              <option value="anc">Les plus anciens</option>
+              <option value="-anc">Les plus récents</option>
+              <option value="photos">Nombre de photos</option>
+            </select>
+          </label>
+          <a id="vers-carte" class="btn-sec" href="#/carte">Voir sur la carte</a>
+        </div>
+        <div id="actifs" class="actifs"></div>
+        <ol id="grille" class="grille"></ol>
+        <div id="suite" class="suite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FICHE -->
+  <section id="vue-fiche" class="vue" hidden></section>
+
+  <!-- CARTE -->
+  <section id="vue-carte" class="vue" hidden>
+    <div class="carte-tete">
+      <h1>Carte des châteaux</h1>
+      <p id="carte-compte"></p>
+      <a class="btn-sec" href="#/">Retour au catalogue et aux filtres</a>
+    </div>
+    <div id="carte" class="carte"></div>
+    <p class="note">Seules les fiches dont les coordonnées GPS figurent dans le texte d'origine apparaissent sur la carte. La carte suit les filtres choisis dans le catalogue.</p>
+  </section>
+
+  <!-- AUTEUR -->
+  <section id="vue-auteur" class="vue" hidden>
+    <article class="page auteur">
+      <p class="surtitre">L'auteur</p>
+      <h1>Jean-Claude Truffet</h1>
+      <img src="a/jean-claude-truffet.jpg" alt="Portrait de Jean-Claude Truffet" class="portrait" width="105" height="137">
+      <div class="lettrine">
+        <p>Je n'ai jamais construit de château en Espagne ni ailleurs non plus, ni rêvé d'une vie de châtelain bien que j'aie passé pas mal de journées dans un château pendant ma jeunesse, et côtoyé des châtelains dans ma vie. Je n'envisage pas non plus de me retirer dans un château, ce qui ne serait pas déplaisant, mais quelle responsabilité pour maintenir un tel patrimoine.</p>
+        <p>J'ai toujours admiré ces bâtisses féodales qui se dressent sur des mottes souvent surmontées d'un donjon s'élevant vers le ciel. Le plus impressionnant, c'est la vue du haut vers l'horizon, ces ensembles massifs avec des murailles épaisses et crénelées cachant des chemins de ronde, ces corps de logis aux façades Renaissance merveilleusement travaillées des siècles anciens. J'admire également l'architecture des siècles suivants qu'on appelle constructions modernes. Dans ce domaine, elles sont toutes remarquables, individuelles et incomparables. J'en suis tombé amoureux car tous ces domaines m'attirent et m'impressionnent.</p>
+        <p>Cette passion a voulu que je m'y intéresse de plus près tout en restant souvent à l'extérieur pour protéger l'anonymat et la vie privée des propriétaires ayant la chance d'être à l'intérieur et que je rencontre de temps à autre. Ce sont des personnes très sympathiques que j'apprécie beaucoup. J'ai eu envie de les répertorier et, ce qui est pour moi le plus important, d'y ajouter l'historique car ils ont tous un passé passionnant.</p>
+        <p>Les informations données sont issues de textes et d'archives divers. Elles n'engagent que moi-même et je ne prétends pas qu'elles soient exemptes d'erreurs et d'omissions. Je vous invite à les consulter et je vous prie de me signaler les oublis et les fautes en me fournissant au besoin les informations complémentaires ou au contraire, en me signalant celles que vous ne souhaiteriez pas voir divulguées.</p>
+        <p>Bonnes consultations.</p>
+      </div>
+      <p class="signature">Jean-Claude Truffet</p>
+      <h2>À propos de ce site</h2>
+      <p>Ce site reprend l'intégralité de la base que Jean-Claude Truffet publiait sur jctruffet.com : <b id="a-total"></b> fiches et <b id="a-photos"></b> photographies, réparties dans <b id="a-deps"></b> départements. Les textes sont reproduits tels qu'il les a rédigés. Seuls les types d'édifice et les époques ont été regroupés pour permettre les tris ; le libellé d'origine reste affiché sur chaque fiche.</p>
+      <p>Le <a href="rapport-concordance.html">rapport de concordance</a> détaille le contrôle des fiches et des photos effectué lors de la mise en ligne.</p>
+      <p><a class="btn" href="#/">Voir les châteaux</a></p>
+    </article>
+  </section>
+</main>
+
+<footer class="pied">
+  <p><b>Châteaux de France</b>, recensement, textes et fiches de <b>Jean-Claude Truffet</b>. Tous droits réservés.</p>
+  <p><a href="#/auteur">L'auteur</a> · <a href="rapport-concordance.html">Rapport de concordance</a> · Fonds de carte © contributeurs OpenStreetMap</p>
+</footer>
+
+<div id="visionneuse" class="visionneuse" hidden role="dialog" aria-modal="true" aria-label="Photographie agrandie">
+  <button class="v-fermer" aria-label="Fermer">✕</button>
+  <button class="v-prec" aria-label="Photo précédente">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="v-suiv" aria-label="Photo suivante">›</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
+<script src="a/app.js" defer></script>
+</body>
+</html>
