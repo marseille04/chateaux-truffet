@@ -242,7 +242,7 @@ function route() {
   $("#filtres").classList.remove("ouvert");
   $$(".menu a").forEach(a => a.classList.remove("actif"));
   let m;
-  if ((m = h.match(/^#\/c\/([\w]+)/))) { afficherFiche(m[1]); return; }
+  if ((m = h.match(/^#\/c\/([\w-]+)/))) { afficherFiche(m[1]); return; }
   if (h.startsWith("#/carte")) { montrer("carte"); if (premiereListe) { maj(true); premiereListe = false; } afficherCarte(); document.title = "Carte, Châteaux de France de Jean-Claude Truffet"; return; }
   if (h.startsWith("#/auteur")) { montrer("auteur"); window.scrollTo(0, 0); document.title = "L'auteur, Jean-Claude Truffet"; return; }
   montrer("liste");
@@ -253,6 +253,7 @@ function route() {
 }
 function montrer(v) {
   $("#vue-" + v).hidden = false;
+  if (v !== "fiche") window.chateauxAudience?.vue(v === "liste" ? "catalogue" : v);
   const n = v === "fiche" ? "liste" : v;
   $$(`.menu a[data-nav=${n}]`).forEach(a => a.classList.add("actif"));
   $(".menu a[data-nav=liste]").href = dernierHashListe;
@@ -328,6 +329,7 @@ async function afficherFiche(id) {
       </aside>
     </div>
   </article>`;
+  window.chateauxAudience?.vue("f:" + id);
   $$(".galerie button", v).forEach(b => b.onclick = () => ouvrirVisionneuse(c, +b.dataset.i));
   if (c.lat != null && window.L) {
     if (MINI) { MINI.remove(); MINI = null; }
